@@ -4,114 +4,200 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Shorten links, pick a custom alias and track clicks." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%231b1915'/><text x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23f3f0e8'>S</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/400-italic.css" />
   <title>Snip · URL Shortener</title>
   <style>
-    :root { --bg:#f6f7fb; --card:#fff; --text:#121826; --muted:#667085; --border:#e3e6ee; --accent:#0f9d76; --accent-soft:#e3f6ef; --danger:#d92d20;
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
-    @media (prefers-color-scheme: dark) { :root { --bg:#0c1117; --card:#151c25; --text:#e7ebf1; --muted:#93a0b4; --border:#253041; --accent:#34d399; --accent-soft:#12332a; --danger:#f97066; } }
+    /* Same "paper & ink" tokens as the rest of the portfolio; amber signal colour. */
+    :root {
+      --paper:#f3f0e8; --sheet:#fbfaf6; --ink:#1b1915; --ink-2:#4a463e; --mute:#8a8477;
+      --rule:#dcd6c8; --rule-2:#e8e3d7; --signal:#b56a00; --signal-soft:#f4e4c8; --loss:#b4432c;
+      --sans:'Geist Variable',ui-sans-serif,system-ui,sans-serif;
+      --mono:'Geist Mono Variable',ui-monospace,monospace;
+      --display:'Instrument Serif',Georgia,serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper:#131210; --sheet:#1b1a17; --ink:#ece7dc; --ink-2:#c4bdb0; --mute:#8d8679;
+        --rule:#2f2c27; --rule-2:#262420; --signal:#f0a640; --signal-soft:#33250f; --loss:#ff7a5c; }
+    }
     * { box-sizing: border-box; }
-    body { margin:0; background: radial-gradient(circle at 80% 0%, var(--accent-soft), transparent 45%), var(--bg); min-height:100vh; }
-    main { max-width: 720px; margin: 0 auto; padding: 56px 20px 40px; }
-    h1 { font-size: 2.4rem; letter-spacing: -0.03em; margin: 0; }
-    .sub { color: var(--muted); margin: 8px 0 28px; font-size: 1.05rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgb(0 0 0 / .05); }
+    html { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-height: 100vh;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    ::selection { background: var(--signal); color: var(--sheet); }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    a { color: inherit; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+    .mono { font-family: var(--mono); }
+    .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+    header.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 16px; }
+    .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--mute); margin: 0 0 4px; }
+    h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 8vw, 56px); line-height: 1; letter-spacing: -.01em; margin: 0; }
+    h1 i { font-style: normal; color: var(--signal); }
+    .mast nav { display: flex; gap: 16px; font-family: var(--mono); font-size: 11.5px; }
+    .mast nav a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+    .mast nav a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+    .lede { font-family: var(--display); font-size: clamp(30px, 5vw, 40px); line-height: 1.1; margin: 40px 0 28px; max-width: 640px; }
+    .lede em { color: var(--signal); }
+
     form { display: grid; gap: 12px; }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
-    input { width:100%; font: inherit; color: var(--text); background: var(--bg); border:1px solid var(--border); border-radius: 12px; padding: 13px 14px; }
-    input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .alias { display:flex; align-items:center; gap:0; background: var(--bg); border:1px solid var(--border); border-radius:12px; padding-left: 14px; }
-    .alias span { color: var(--muted); white-space: nowrap; font-size: .92rem; }
-    .alias input { border:0; background: transparent; padding-left: 2px; }
-    .alias:focus-within { outline: 2px solid var(--accent); }
-    .alias input:focus { outline: none; }
-    button { font: inherit; cursor: pointer; }
-    .primary { background: var(--accent); color: #fff; border:0; border-radius: 12px; padding: 13px 22px; font-weight: 700; }
-    .primary:disabled { opacity: .6; cursor: wait; }
-    .error { color: var(--danger); margin: 4px 0 0; min-height: 1.2em; }
-    .result { margin-top: 18px; display:none; background: var(--accent-soft); border-radius: 14px; padding: 16px; align-items:center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
-    .result.show { display:flex; }
-    .result a { color: var(--accent); font-weight: 700; font-size: 1.15rem; word-break: break-all; }
-    .ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; }
-    h2 { font-size: 1rem; margin: 34px 0 12px; display:flex; justify-content: space-between; align-items: baseline; }
-    h2 button { background:none; border:0; color: var(--muted); font-size: .85rem; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 14px 16px; display:grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items:center; margin-bottom: 10px; }
-    li a.short { color: var(--accent); font-weight: 600; text-decoration: none; }
-    li .long { color: var(--muted); font-size: .85rem; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
-    li .clicks { grid-row: span 2; text-align:center; }
-    li .clicks strong { display:block; font-size: 1.3rem; }
-    li .clicks span { color: var(--muted); font-size: .75rem; }
-    .empty { color: var(--muted); text-align: center; padding: 18px; border: 2px dashed var(--border); border-radius: 14px; }
-    footer { margin-top: 36px; color: var(--muted); font-size: .85rem; text-align: center; }
-    footer a { color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--ink); background: var(--sheet); }
+    .row input { border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 0 16px; height: 56px; outline: none; min-width: 0; }
+    .row input::placeholder, .alias input::placeholder { color: var(--mute); }
+    .row button { border: 0; border-left: 1px solid var(--ink); background: var(--ink); color: var(--sheet); font: inherit; font-weight: 500; font-size: 14px; padding: 0 22px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .row button:hover { background: var(--ink-2); }
+    .row button:disabled { opacity: .6; cursor: wait; }
+    .row:focus-within { box-shadow: 0 0 0 3px var(--signal-soft); }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } .row button { border-left: 0; border-top: 1px solid var(--ink); height: 46px; justify-content: center; } }
+    .alias { display: flex; align-items: center; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); padding-left: 12px; height: 40px; max-width: 440px; }
+    .alias span { font-family: var(--mono); font-size: 12.5px; color: var(--mute); white-space: nowrap; }
+    .alias input { border: 0; background: transparent; font-family: var(--mono); font-size: 12.5px; color: var(--ink); height: 100%; width: 100%; outline: none; padding-left: 1px; }
+    .alias:focus-within { border-color: var(--ink-2); }
+    .error { margin: 0; min-height: 1.3em; font-size: 13px; color: var(--loss); }
+    .error:not(:empty) { border-left: 2px solid var(--loss); padding-left: 10px; }
+
+    .result { display: none; margin-top: 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 18px 0; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .result.show { display: flex; animation: rise .22s ease-out both; }
+    .result a { font-family: var(--mono); font-size: clamp(18px, 3.4vw, 24px); color: var(--signal); text-decoration: none; word-break: break-all; }
+    .result a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .btn:hover { border-color: var(--ink-2); }
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .section-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin: 64px 0 0; }
+    .section-head h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; margin: 0; }
+    .section-head .refresh { margin-left: auto; background: none; border: 0; padding: 0; color: var(--mute); font-family: var(--mono); font-size: 11px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .section-head .refresh:hover { color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-weight: 400; padding: 10px 12px 8px 0; border-bottom: 1px solid var(--ink); }
+    td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    td.short a { font-family: var(--mono); font-size: 13px; text-decoration: none; }
+    td.short a:hover { color: var(--signal); }
+    td.long { color: var(--ink-2); max-width: 0; width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    td.num, th.num { text-align: right; padding-right: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    td.num strong { font-weight: 500; font-size: 15px; }
+    .empty { border-bottom: 1px solid var(--rule); padding: 36px 0; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    @media (max-width: 560px) { td.long { display: none; } th.long { display: none; } }
+
+    .api { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+    .api div { padding: 16px 16px 0 0; border-right: 1px solid var(--rule); }
+    .api div + div { padding-left: 16px; }
+    .api div:last-child { border-right: 0; }
+    .api code { display: block; font-family: var(--mono); font-size: 12px; margin: 6px 0 6px; color: var(--ink); }
+    .api p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+    .api .m { color: var(--signal); }
+    @media (max-width: 680px) { .api { grid-template-columns: 1fr; } .api div { border-right: 0; border-bottom: 1px solid var(--rule); padding: 14px 0 !important; } }
+
+    footer { margin-top: 56px; border-top: 1px solid var(--rule); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
+    svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>✂️ Snip</h1>
-    <p class="sub">Turn long links into short ones you can share, then see how many people clicked.</p>
-
-    <div class="card">
-      <form id="form" novalidate>
-        <div class="row">
-          <input id="url" type="url" placeholder="Paste a long URL, e.g. https://github.com/emmy1472" aria-label="Long URL" required />
-          <button class="primary" id="submit" type="submit">Shorten</button>
-        </div>
-        <label class="alias">
-          <span id="prefix"></span>
-          <input id="alias" placeholder="custom-alias (optional)" maxlength="32" aria-label="Custom alias" />
-        </label>
-        <p class="error" id="error" role="alert"></p>
-      </form>
-      <div class="result" id="result" aria-live="polite">
-        <a id="short" target="_blank" rel="noopener"></a>
-        <button class="ghost" id="copy" type="button">Copy</button>
+  <div class="wrap">
+    <header class="mast">
+      <div>
+        <p class="kicker" id="kicker">LINKS · SHORT &amp; COUNTED</p>
+        <h1>Snip<i>.</i></h1>
       </div>
+      <nav>
+        <a href="/docs">api docs</a>
+        <a href="https://github.com/emmy1472/url-shortener-api">source</a>
+      </nav>
+    </header>
+
+    <p class="lede">Long links in, <em>short links</em> out. Then see how many people clicked.</p>
+
+    <form id="form" novalidate>
+      <div class="row">
+        <input id="url" type="url" placeholder="Paste a long URL" aria-label="Long URL" required autocomplete="off" />
+        <button id="submit" type="submit">Shorten
+          <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <label class="alias">
+        <span id="prefix"></span>
+        <input id="alias" placeholder="custom-alias (optional)" maxlength="32" aria-label="Custom alias" />
+      </label>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+
+    <div class="result" id="result" aria-live="polite">
+      <div>
+        <div class="label">Your short link</div>
+        <a id="short" target="_blank" rel="noopener"></a>
+      </div>
+      <button class="btn" id="copy" type="button">
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        <span>Copy</span>
+      </button>
     </div>
 
-    <h2>Your links <button id="refresh" type="button">↻ Refresh clicks</button></h2>
-    <ul id="list"></ul>
+    <div class="section-head">
+      <span class="label">01</span>
+      <h2>Your links</h2>
+      <button class="refresh" id="refresh" type="button">
+        <svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        refresh clicks
+      </button>
+    </div>
+    <div id="list"></div>
+
+    <section class="api" aria-label="API">
+      <div><span class="label">Create</span><code><span class="m">POST</span> /api/links</code><p>Send a <span class="mono">url</span> and an optional <span class="mono">alias</span>. Returns the short link.</p></div>
+      <div><span class="label">Inspect</span><code><span class="m">GET</span> /api/links/{code}</code><p>The original URL, when it was made and how many clicks it has had.</p></div>
+      <div><span class="label">Follow</span><code><span class="m">GET</span> /{code}</code><p>Redirects to the original URL and counts the click atomically.</p></div>
+    </section>
 
     <footer>
-      Built with FastAPI + Supabase Postgres · <a href="/docs">API docs (Swagger)</a> ·
-      <a href="https://github.com/emmy1472/url-shortener-api">Source</a>
+      <span>FastAPI · Supabase Postgres · Vercel</span>
+      <a href="/docs">open the swagger docs ↗</a>
     </footer>
-  </main>
+  </div>
 
   <script>
     const KEY = 'snip:links'
     const $ = (id) => document.getElementById(id)
     $('prefix').textContent = location.host + '/'
+    $('kicker').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase() + ' · LINKS, SHORT & COUNTED'
     const saved = () => JSON.parse(localStorage.getItem(KEY) || '[]')
     const save = (links) => localStorage.setItem(KEY, JSON.stringify(links.slice(0, 20)))
+    const strip = (u) => u.replace(/^https?:\/\//, '')
 
     function render(links) {
       const list = $('list')
       list.innerHTML = ''
       if (!links.length) {
-        list.innerHTML = '<div class="empty">Links you shorten will appear here.</div>'
+        list.innerHTML = '<div class="empty">links you shorten will appear here</div>'
         return
       }
+      const table = document.createElement('table')
+      table.innerHTML = '<thead><tr><th><span class="label">Short</span></th><th class="long"><span class="label">Goes to</span></th><th class="num"><span class="label">Clicks</span></th></tr></thead>'
+      const body = document.createElement('tbody')
       for (const l of links) {
-        const li = document.createElement('li')
-        const a = document.createElement('a')
-        a.className = 'short'; a.href = l.short_url; a.target = '_blank'; a.rel = 'noopener'
-        a.textContent = l.short_url.replace(/^https?:\/\//, '')
-        const long = document.createElement('div')
-        long.className = 'long'; long.textContent = l.url; long.title = l.url
-        const clicks = document.createElement('div')
-        clicks.className = 'clicks'
-        clicks.innerHTML = `<strong>${Number(l.clicks)}</strong><span>clicks</span>`
-        li.append(a, clicks, long)
-        list.append(li)
+        const tr = document.createElement('tr')
+        const short = document.createElement('td'); short.className = 'short'
+        const a = document.createElement('a'); a.href = l.short_url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '/' + l.code
+        short.append(a)
+        const long = document.createElement('td'); long.className = 'long'; long.textContent = strip(l.url); long.title = l.url
+        const clicks = document.createElement('td'); clicks.className = 'num'
+        const n = document.createElement('strong'); n.textContent = String(Number(l.clicks)).padStart(2, '0')
+        clicks.append(n)
+        tr.append(short, long, clicks)
+        body.append(tr)
       }
+      table.append(body)
+      list.append(table)
     }
 
     async function refresh() {
-      const links = saved()
-      const fresh = await Promise.all(links.map(async (l) => {
+      const fresh = await Promise.all(saved().map(async (l) => {
         try {
           const r = await fetch('/api/links/' + encodeURIComponent(l.code))
           return r.ok ? await r.json() : null
@@ -139,8 +225,8 @@
           throw new Error(msg || 'Something went wrong')
         }
         $('short').href = data.short_url
-        $('short').textContent = data.short_url.replace(/^https?:\/\//, '')
-        $('result').classList.add('show')
+        $('short').textContent = strip(data.short_url)
+        $('result').classList.remove('show'); void $('result').offsetWidth; $('result').classList.add('show')
         $('url').value = ''; $('alias').value = ''
         const links = [data, ...saved().filter((l) => l.code !== data.code)]
         save(links); render(links)
@@ -153,8 +239,8 @@
 
     $('copy').addEventListener('click', async () => {
       await navigator.clipboard.writeText($('short').href)
-      $('copy').textContent = 'Copied!'
-      setTimeout(() => ($('copy').textContent = 'Copy'), 1500)
+      $('copy').querySelector('span').textContent = 'Copied'
+      setTimeout(() => ($('copy').querySelector('span').textContent = 'Copy'), 1500)
     })
     $('refresh').addEventListener('click', refresh)
 
