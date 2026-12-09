@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shorten links, pick a custom alias and track clicks." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
+  <title>Snip · URL Shortener</title>
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --text:#121826; --muted:#667085; --border:#e3e6ee; --accent:#0f9d76; --accent-soft:#e3f6ef; --danger:#d92d20;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0c1117; --card:#151c25; --text:#e7ebf1; --muted:#93a0b4; --border:#253041; --accent:#34d399; --accent-soft:#12332a; --danger:#f97066; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background: radial-gradient(circle at 80% 0%, var(--accent-soft), transparent 45%), var(--bg); min-height:100vh; }
+    main { max-width: 720px; margin: 0 auto; padding: 56px 20px 40px; }
+    h1 { font-size: 2.4rem; letter-spacing: -0.03em; margin: 0; }
+    .sub { color: var(--muted); margin: 8px 0 28px; font-size: 1.05rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgb(0 0 0 / .05); }
+    form { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    input { width:100%; font: inherit; color: var(--text); background: var(--bg); border:1px solid var(--border); border-radius: 12px; padding: 13px 14px; }
+    input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .alias { display:flex; align-items:center; gap:0; background: var(--bg); border:1px solid var(--border); border-radius:12px; padding-left: 14px; }
+    .alias span { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    .alias input { border:0; background: transparent; padding-left: 2px; }
+    .alias:focus-within { outline: 2px solid var(--accent); }
+    .alias input:focus { outline: none; }
+    button { font: inherit; cursor: pointer; }
+    .primary { background: var(--accent); color: #fff; border:0; border-radius: 12px; padding: 13px 22px; font-weight: 700; }
+    .primary:disabled { opacity: .6; cursor: wait; }
+    .error { color: var(--danger); margin: 4px 0 0; min-height: 1.2em; }
+    .result { margin-top: 18px; display:none; background: var(--accent-soft); border-radius: 14px; padding: 16px; align-items:center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+    .result.show { display:flex; }
+    .result a { color: var(--accent); font-weight: 700; font-size: 1.15rem; word-break: break-all; }
+    .ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; }
+    h2 { font-size: 1rem; margin: 34px 0 12px; display:flex; justify-content: space-between; align-items: baseline; }
+    h2 button { background:none; border:0; color: var(--muted); font-size: .85rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 14px 16px; display:grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items:center; margin-bottom: 10px; }
+    li a.short { color: var(--accent); font-weight: 600; text-decoration: none; }
+    li .long { color: var(--muted); font-size: .85rem; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li .clicks { grid-row: span 2; text-align:center; }
+    li .clicks strong { display:block; font-size: 1.3rem; }
+    li .clicks span { color: var(--muted); font-size: .75rem; }
+    .empty { color: var(--muted); text-align: center; padding: 18px; border: 2px dashed var(--border); border-radius: 14px; }
+    footer { margin-top: 36px; color: var(--muted); font-size: .85rem; text-align: center; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>✂️ Snip</h1>
+    <p class="sub">Turn long links into short ones you can share, then see how many people clicked.</p>
+
+    <div class="card">
+      <form id="form" novalidate>
+        <div class="row">
+          <input id="url" type="url" placeholder="Paste a long URL, e.g. https://github.com/emmy1472" aria-label="Long URL" required />
+          <button class="primary" id="submit" type="submit">Shorten</button>
+        </div>
+        <label class="alias">
+          <span id="prefix"></span>
+          <input id="alias" placeholder="custom-alias (optional)" maxlength="32" aria-label="Custom alias" />
+        </label>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+      <div class="result" id="result" aria-live="polite">
+        <a id="short" target="_blank" rel="noopener"></a>
+        <button class="ghost" id="copy" type="button">Copy</button>
+      </div>
+    </div>
+
+    <h2>Your links <button id="refresh" type="button">↻ Refresh clicks</button></h2>
+    <ul id="list"></ul>
+
+    <footer>
+      Built with FastAPI + Supabase Postgres · <a href="/docs">API docs (Swagger)</a> ·
+      <a href="https://github.com/emmy1472/url-shortener-api">Source</a>
+    </footer>
+  </main>
+
+  <script>
+    const KEY = 'snip:links'
+    const $ = (id) => document.getElementById(id)
+    $('prefix').textContent = location.host + '/'
+    const saved = () => JSON.parse(localStorage.getItem(KEY) || '[]')
+    const save = (links) => localStorage.setItem(KEY, JSON.stringify(links.slice(0, 20)))
+
+    function render(links) {
+      const list = $('list')
+      list.innerHTML = ''
+      if (!links.length) {
+        list.innerHTML = '<div class="empty">Links you shorten will appear here.</div>'
+        return
+      }
+      for (const l of links) {
+        const li = document.createElement('li')
+        const a = document.createElement('a')
+        a.className = 'short'; a.href = l.short_url; a.target = '_blank'; a.rel = 'noopener'
+        a.textContent = l.short_url.replace(/^https?:\/\//, '')
+        const long = document.createElement('div')
+        long.className = 'long'; long.textContent = l.url; long.title = l.url
+        const clicks = document.createElement('div')
+        clicks.className = 'clicks'
+        clicks.innerHTML = `<strong>${Number(l.clicks)}</strong><span>clicks</span>`
+        li.append(a, clicks, long)
+        list.append(li)
+      }
+    }
+
+    async function refresh() {
+      const links = saved()
+      const fresh = await Promise.all(links.map(async (l) => {
+        try {
+          const r = await fetch('/api/links/' + encodeURIComponent(l.code))
+          return r.ok ? await r.json() : null
+        } catch { return l }
+      }))
+      const kept = fresh.filter(Boolean)
+      save(kept); render(kept)
+    }
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      $('error').textContent = ''
+      const url = $('url').value.trim()
+      if (!url) { $('error').textContent = 'Paste a URL first.'; return }
+      $('submit').disabled = true
+      try {
+        const r = await fetch('/api/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, alias: $('alias').value.trim() || null }),
+        })
+        const data = await r.json()
+        if (!r.ok) {
+          const msg = Array.isArray(data.detail) ? data.detail[0].msg.replace(/^Value error, /, '') : data.detail
+          throw new Error(msg || 'Something went wrong')
+        }
+        $('short').href = data.short_url
+        $('short').textContent = data.short_url.replace(/^https?:\/\//, '')
+        $('result').classList.add('show')
+        $('url').value = ''; $('alias').value = ''
+        const links = [data, ...saved().filter((l) => l.code !== data.code)]
+        save(links); render(links)
+      } catch (err) {
+        $('error').textContent = err.message
+      } finally {
+        $('submit').disabled = false
+      }
+    })
+
+    $('copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('short').href)
+      $('copy').textContent = 'Copied!'
+      setTimeout(() => ($('copy').textContent = 'Copy'), 1500)
+    })
+    $('refresh').addEventListener('click', refresh)
+
+    render(saved())
+    refresh()
+  </script>
+</body>
+</html>
