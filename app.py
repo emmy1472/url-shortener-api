@@ -113,17 +113,15 @@ def create_app(store: LinkStore | None = None) -> FastAPI:
 
 
 NOT_FOUND = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Link not found · Snip</title>
-<link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/index.css">
-<link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css">
-<style>
-:root{--paper:#f3f0e8;--ink:#1b1915;--mute:#8a8477;--signal:#b56a00}
-@media(prefers-color-scheme:dark){:root{--paper:#131210;--ink:#ece7dc;--mute:#8d8679;--signal:#f0a640}}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);text-align:center;padding:20px}
-p{font-family:'Geist Mono Variable',monospace;font-size:12px;letter-spacing:.14em;color:var(--mute)}
-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(44px,9vw,72px);line-height:1;margin:8px 0 24px}
-h1 em{color:var(--signal)}a{font-family:'Geist Mono Variable',monospace;font-size:13px;color:var(--ink)}
-</style>
-<div><p>404 · NO SUCH LINK</p><h1>This link went <em>nowhere</em>.</h1><a href="/">make a new one &rarr;</a></div>"""
+<title>404 · snip</title>
+<link rel=stylesheet href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.css">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0f0c;color:#c8d3c9;font:14px 'JetBrains Mono Variable',monospace;padding:20px}
+.g{color:#5af78e}.r{color:#ff6b6b}.d{color:#6c7f70}a{color:#6ad8f0}</style>
+<pre><span class="g">$</span> snip open <span class="d">&lt;code&gt;</span>
+<span class="r">404</span> no such link
+
+this short link doesn't exist, or it was mistyped.
+
+<span class="g">$</span> <a href="/">snip --new</a></pre>"""
 
 app = create_app()

@@ -64,6 +64,6 @@ def test_unknown_code_returns_404(client: TestClient) -> None:
 
 
 def test_home_and_docs_are_served(client: TestClient) -> None:
-    assert "Snip" in client.get("/").text
+    assert "snip" in client.get("/").text
     assert client.get("/docs").status_code == 200
     assert client.get("/health").json()["status"] == "ok"

@@ -1,4 +1,4 @@
-# ✂️ Snip: URL Shortener API
+# snip: URL Shortener API
 
 [![tests](https://github.com/emmy1472/url-shortener-api/actions/workflows/tests.yml/badge.svg)](https://github.com/emmy1472/url-shortener-api/actions/workflows/tests.yml)
 
@@ -40,9 +40,7 @@ curl -X POST https://snip-emmy.vercel.app/api/links \
 
 ### Design
 
-- `store.py` defines a `LinkStore` protocol with two implementations: `SupabaseStore` for production and `MemoryStore` for tests and local runs. The API never touches the database directly.
-- `create_app(store)` is an app factory, so tests inject an in-memory store without any mocking.
-- `supabase/schema.sql` creates the table, the constraints and the click-counter function.
+The frontend looks like a **developer terminal**, because the product is an API: phosphor green on near-black, JetBrains Mono everywhere, a `$ snip <url> --as <alias>` prompt, responses printed like CLI output (`201 Created 40ms`), your links shown like `ls`, the API reference written as `--help`, and a live health check in a tmux-style status bar. Even the 404 page is terminal output.
 
 ## Run it locally
 
